@@ -1,0 +1,37 @@
+name: Amazon Price Check
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "* * * * *"
+
+jobs:
+  check-price:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run price checker
+        env:
+          PRODUCT_URL: "https://www.amazon.in/Mr-White-Detergent-Powder-Free/dp/B09Y3NXK9H/"
+          PRICE_THRESHOLD: "600"
+          ALWAYS_SEND: "true"
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USE_SSL: ${{ secrets.SMTP_USE_SSL }}
+          SMTP_USE_TLS: ${{ secrets.SMTP_USE_TLS }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          SENDER_EMAIL: "laker35241@matkind.com"
+          RECIPIENT_EMAIL: "liyedo6726@mtupu.com"
+        run: python price_checker.py
