@@ -14,9 +14,17 @@ DEFAULT_PRODUCT_URL = (
 
 def get_env(name: str, required: bool = True, default: str | None = None) -> str:
     value = os.getenv(name, default)
-    if required and (value is None or not value.strip()):
+    if value is not None:
+        value = value.strip()
+
+    if required and (value is None or value == ""):
         raise ValueError(f"Missing required environment variable: {name}")
-    return value.strip() if value is not None else ""
+
+    # For optional variables, treat empty values like "unset" and use default.
+    if not required and (value is None or value == ""):
+        return default.strip() if isinstance(default, str) else ""
+
+    return value if value is not None else ""
 
 
 def env_to_bool(name: str, default: bool = False) -> bool:
